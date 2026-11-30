@@ -1,0 +1,27 @@
+# Policy image for the ECM 2027 evaluator: the organisers' ACT baseline (policy.act_baseline).
+# Based on the official examples/policy_docker/Dockerfile (Python 3.12 slim, same gRPC pins).
+# Build it with docker/build_baseline.sh, which stages this build context:
+#   robofinals/  (4 official gRPC client files)   policy/   policy_client.py   checkpoint/
+# The image starts with no arguments and connects to $ECM27_EVAL_ENDPOINT, as the README requires.
+FROM python:3.12-slim
+
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    HF_HUB_OFFLINE=1 \
+    DORAEMON_POLICY=act \
+    DORAEMON_ACT_CHECKPOINT=/app/checkpoint
+
+# CPU-only PyTorch at the versions the checkpoint was trained with, then the official gRPC
+# pins and LeRobot (resolution checked: 63 packages, no conflicts).
+RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu \
+        torch==2.11.0 torchvision==0.26.0 \
+ && python -m pip install --no-cache-dir \
+        grpcio==1.85.3 protobuf==7.36.2 lerobot==0.6.1
+
+COPY robofinals/ /app/robofinals/
+COPY policy/ /app/policy/
+COPY policy_client.py /app/policy_client.py
+COPY checkpoint/ /app/checkpoint/
+
+ENTRYPOINT ["python", "-u", "/app/policy_client.py"]
