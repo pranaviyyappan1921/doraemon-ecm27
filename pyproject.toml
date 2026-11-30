@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doraemon-ecm27"
+version = "0.1.0"
+description = "Team DORAEMON policy code for the ECM 2027 simulation track"
+requires-python = ">=3.12"
+dependencies = ["numpy", "h5py", "pytest"]
+
+[project.optional-dependencies]
+# Demo download/upload scripts in data/ (pip install -e ".[data]")
+data = ["huggingface_hub"]
+# Organisers' ACT baseline (policy/act_baseline.py): pip install -e ".[act]"
+act = ["lerobot==0.6.1"]
+# Test tools CI installs (pip install -e ".[test]"): shellcheck for eval/ and docker/ scripts,
+# and the official gRPC pins for the policy-client end-to-end test.
+test = ["shellcheck-py", "grpcio==1.85.3", "protobuf==7.36.2"]
+# Galbot kinematics for policy/base_pose.py (Pinocchio, cmeel "pin" wheel): pip install -e ".[kin]"
+kin = ["pin==4.1.0"]
+
+[tool.setuptools.packages.find]
+include = ["data*", "eval*", "policy*", "skills*", "wipe*"]
+
+[tool.setuptools.package-data]
+policy = ["assets/*.urdf"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
