@@ -1,0 +1,31 @@
+# Data, media, weights (never commit)
+*.hdf5
+*.h5
+*.mp4
+*.tar
+*.safetensors
+checkpoints/
+data_raw/
+eval_result/
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+
+# Model weights and checkpoints (any format)
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.bin
+*.npz
+*.pkl
+outputs/
+wandb/
+
+# Secrets
+.env
+*.env
+*.pem
