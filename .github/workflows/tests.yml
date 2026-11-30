@@ -1,0 +1,36 @@
+name: tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Official gRPC client files only (public repo, pinned to the commit our scripts require),
+      # so the policy-client end-to-end test runs instead of skipping.
+      - uses: actions/checkout@v7
+        with:
+          repository: rocochallenge/ecm2027_sim_track
+          ref: 17159e5cc231867aa8468d6cd2e7d9d052fb3274
+          path: _official_sim
+          persist-credentials: false
+          sparse-checkout: |
+            robofinals/__init__.py
+            robofinals/distributed/
+            robofinals_tasks/chamber_service_task.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[test,kin]"
+      # -rs prints why any test was skipped (expected: ACT tests (torch/lerobot + model), real-demo and
+      # USD-provenance tests (no demo data or USD in CI)).
+      - run: pytest -q -rs
+        env:
+          DORAEMON_SIM_DIR: ${{ github.workspace }}/_official_sim
